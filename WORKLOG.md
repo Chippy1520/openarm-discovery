@@ -19,6 +19,9 @@ First setup pass for Channa's VLM/robot-policy discovery. No real hardware, no p
 - Live task state: Fabric **Kanban Loom → Rig Sim — Astra master plan** (`rig-sim`, bound to Fabric project `rig-sim`). Cards are unassigned; this setup did not dispatch workers. Read status with `fabric --profile work kanban --board rig-sim list`.
 - First handoff: `t_8e865b50` live evidence adapter/calibration and `t_868d66d7` actuator-driven S1 pilot in parallel, then `t_09a67376` teacher gate. H0 has not been assumed from setup timestamps.
 
+## Scene tour recovery
+- 2026-12-02 16:36 local: journal shows `systemd-oomd` killed GNOME Shell/Fabric and other scopes under memory pressure just before logout. Offender within the Fabric scope not established. Did not relaunch the live viewer; verified the saved four-camera PNG and opened it in the image viewer after re-login. Board state unchanged. Future sim probes should be headless, bounded and isolated with hard memory limits.
+
 ## Next verified gate (not started)
 1. Implement the S1 simulator evidence adapter and teach one rigid-item placement using physical contacts, bounded actuator controls and scratch-state IK. Calibrate thresholds on nonheld-out starts; confirm camera visibility and collision-aware approach/retreat. Worklog defines 20 held-out seeds in `task/contract.json`; do not use them for development.
 2. Baseline gate: evaluate consecutive preregistered development starts with actual release/settling; report all outcomes and failures. When demonstrated, collect ≥50 successful training demonstrations and reserve disjoint validation; do not point Colab at private data until the owner approves staging.
