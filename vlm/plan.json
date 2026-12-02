@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "selection": {
+    "target_distinct_base_images": 30,
+    "target_per_source": {"armbench": 15, "loco": 15},
+    "status": "not_selected",
+    "images": []
+  },
+  "conditions": ["clean", "blur", "low_light", "absent"],
+  "sources": {
+    "armbench": {
+      "reference": "https://www.amazon.science/code-and-datasets/amazon-robotic-manipulation-benchmark-armbench",
+      "publisher_data_link": "http://armbench.s3-website-us-east-1.amazonaws.com/",
+      "permission": "unverified",
+      "note": "Publisher page verified; dataset endpoint did not respond. Verify exact subset terms and any access agreement before acquiring or using assets."
+    },
+    "loco": {
+      "reference": "https://doi.org/10.1109/icmla51294.2020.00102",
+      "publisher_data_link": null,
+      "permission": "unverified",
+      "note": "Paper DOI identified; confirm the official dataset distribution, exact subset terms and permitted uses before acquiring or using assets."
+    }
+  },
+  "prompt": "Locate one visible instance of the requested object. If it is visible and you can confidently locate it, return exactly {\"valid\":true,\"point\":[x,y]} with x and y normalized to [0,1] from top-left to bottom-right of the whole image. Otherwise return exactly {\"valid\":false,\"point\":null}. Return JSON only. Requested object: {target}",
+  "model_access": "unverified; no provider adapter or credentials configured"
+}

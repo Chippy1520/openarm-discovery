@@ -1,0 +1,18 @@
+{
+  "kind": "synthetic_contract_fixture",
+  "width": 101,
+  "height": 51,
+  "target_box_xyxy_inclusive": [20, 10, 40, 20],
+  "cases": [
+    {"name": "clean hit", "condition": "clean", "raw": "{\"valid\":true,\"point\":[0.3,0.3]}", "expected": "hit", "pixel": [30, 15]},
+    {"name": "blur miss", "condition": "blur", "raw": "{\"valid\":true,\"point\":[1,1]}", "expected": "miss", "pixel": [100, 50]},
+    {"name": "low-light abstention", "condition": "low_light", "raw": "{\"valid\":false,\"point\":null}", "expected": "present_abstention", "pixel": null},
+    {"name": "absent abstention", "condition": "absent", "raw": "{\"valid\":false,\"point\":null}", "expected": "absent_abstention", "pixel": null},
+    {"name": "absent false presence", "condition": "absent", "raw": "{\"valid\":true,\"point\":[0,0]}", "expected": "false_presence", "pixel": [0, 0]},
+    {"name": "out of range", "condition": "clean", "raw": "{\"valid\":true,\"point\":[1.01,0.2]}", "expected": "parser_failure", "pixel": null},
+    {"name": "inconsistent abstention", "condition": "clean", "raw": "{\"valid\":false,\"point\":[0,0]}", "expected": "parser_failure", "pixel": null},
+    {"name": "wrong type", "condition": "clean", "raw": "{\"valid\":true,\"point\":[true,0]}", "expected": "parser_failure", "pixel": null},
+    {"name": "nonfinite", "condition": "clean", "raw": "{\"valid\":true,\"point\":[NaN,0]}", "expected": "parser_failure", "pixel": null},
+    {"name": "duplicate key", "condition": "clean", "raw": "{\"valid\":true,\"valid\":false,\"point\":null}", "expected": "parser_failure", "pixel": null}
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "task_id": "S1_single_rigid_item_into_open_carton",
+  "status": "setup_only_pending_calibration",
+  "scene": {
+    "request": "Place the designated rigid item inside the open carton.",
+    "active_arms": 1,
+    "second_arm": "parked throughout",
+    "camera": "fixed head-mounted D455 RGB",
+    "desk": "fixed",
+    "item": "free rigid body",
+    "carton": "open free rigid body",
+    "allowed_actions": "Declared active-arm and hand commands only after reset; no teleportation, pose writes, forced attachment, or human assistance."
+  },
+  "evaluation": {
+    "held_out_seeds": [61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 61020],
+    "seed_policy": "Frozen at contract creation, before training or tuning. Exclude this bank from all training, validation, calibration and tuning. No post-hoc replacements or exclusions. Freeze the reset mapping before evaluation.",
+    "matched_conditions": ["reset mapping", "scene version", "horizon", "camera view", "action rate"],
+    "primary": "Unassisted first-attempt success over all 20 seeds; report n/N and a 95% Wilson interval.",
+    "secondary": "Report retry-assisted results separately; report paired discordant outcomes for each comparator pair.",
+    "trial_log_fields": ["request", "config_id", "method", "observation_privileges", "seed", "attempt_index", "success", "failure", "cycle_time_ms", "latency_ms", "incidental_disturbance"]
+  },
+  "scoring": {
+    "settle_dwell_ms": 1000,
+    "sample_fields": {
+      "t_ms": "Integer timestamp relative to reset; first sample is 0 and last sample equals the declared trial endpoint.",
+      "held": "Designated item retained by physical grasp, not merely touched.",
+      "lifted": "Designated item has lift clearance while held, per calibrated criteria.",
+      "transported": "Designated item reaches the calibrated placement region while held after lift.",
+      "attached": "Designated item remains stuck to or constrained by the hand, even if a grasp detector reports not held.",
+      "fully_inside": "Entire designated item lies within the calibrated interior below the rim in the current carton frame; a center point or another item does not count.",
+      "settled": "Designated item is carton-supported and meets calibrated motion tolerances.",
+      "hand_withdrawn": "Active hand has cleared the calibrated retreat region without supporting or contacting the item.",
+      "forbidden_contact": "Contact violates the frozen phase/contact allowlist.",
+      "carton_displaced": "Carton pose exceeds the allowed displacement from its reset pose at any point, even if it returns."
+    },
+    "success_rule": "Unassisted first attempt, no nonphysical intervention, forbidden contact or excess carton displacement. Observed grasp and lift, followed by transport while held, then a held-to-free physical release. Through the final dwell interval the designated item remains free, fully inside and settled. The active hand must be withdrawn at the endpoint.",
+    "failure_precedence": ["invalid_trace", "nonphysical_intervention", "not_unassisted_first_attempt", "forbidden_contact", "carton_displaced", "not_lifted", "not_transported", "not_released", "not_fully_inside", "not_settled", "hand_not_withdrawn"]
+  },
+  "preregistration": {
+    "freeze_before": "Freeze the scorer configuration before training and use only a disjoint calibration set to choose numeric tolerances. The draft and fixtures are not rollout evidence.",
+    "required_calibration": {
+      "scene_id": null,
+      "reset_mapping_and_pose_bounds": null,
+      "horizon_ms": null,
+      "action_rate_hz": null,
+      "max_sample_gap_ms": null,
+      "lift_clearance_m": null,
+      "transport_region_carton_frame_m": null,
+      "carton_interior_geometry_and_inclusion_margin_m": null,
+      "max_settle_linear_m_s": null,
+      "max_settle_angular_rad_s": null,
+      "hand_retreat_clearance_m": null,
+      "max_carton_translation_m": null,
+      "max_carton_rotation_rad": null,
+      "phase_contact_allowlist_and_thresholds": null
+    },
+    "contact_allowlist_candidates": ["designated item/desk support before lift", "active fingers/designated item during grasp and release", "designated item/carton support after placement", "carton/desk support"],
+    "run_gate": "Null required calibration fields block real evaluation; the fixture scorer uses only synthetic normalized evidence and fixture timing."
+  }
+}

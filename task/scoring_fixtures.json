@@ -1,0 +1,36 @@
+{
+  "description": "Synthetic normalized evidence only. Cases override individual baseline cells by timestamp, or trial metadata by key.",
+  "trial": {"attempt_index": 0, "assisted": false, "nonphysical_intervention": false, "end_ms": 1800, "max_sample_gap_ms": 250},
+  "columns": ["t_ms", "held", "lifted", "transported", "attached", "fully_inside", "settled", "hand_withdrawn", "forbidden_contact", "carton_displaced"],
+  "baseline": [
+    [0,    false, false, false, false, false, false, false, false, false],
+    [200,  true,  true,  false, false, false, false, false, false, false],
+    [400,  true,  true,  true,  false, false, false, false, false, false],
+    [600,  false, false, false, false, true,  false, false, false, false],
+    [800,  false, false, false, false, true,  true,  false, false, false],
+    [1000, false, false, false, false, true,  true,  false, false, false],
+    [1200, false, false, false, false, true,  true,  true,  false, false],
+    [1400, false, false, false, false, true,  true,  true,  false, false],
+    [1600, false, false, false, false, true,  true,  true,  false, false],
+    [1800, false, false, false, false, true,  true,  true,  false, false]
+  ],
+  "cases": [
+    {"id": "clean_success_exact_dwell_boundary", "failure": null},
+    {"id": "wrong_item_in_carton", "samples": {"600": {"fully_inside": false}, "800": {"fully_inside": false}, "1000": {"fully_inside": false}, "1200": {"fully_inside": false}, "1400": {"fully_inside": false}, "1600": {"fully_inside": false}, "1800": {"fully_inside": false}}, "failure": "not_fully_inside"},
+    {"id": "transient_pass_through", "samples": {"1000": {"fully_inside": false}, "1200": {"fully_inside": false}, "1400": {"fully_inside": false}, "1600": {"fully_inside": false}, "1800": {"fully_inside": false}}, "failure": "not_fully_inside"},
+    {"id": "item_still_attached", "samples": {"600": {"attached": true}, "800": {"attached": true}, "1000": {"attached": true}, "1200": {"attached": true}, "1400": {"attached": true}, "1600": {"attached": true}, "1800": {"attached": true}}, "failure": "not_released"},
+    {"id": "tip_and_resettle_too_late", "samples": {"1200": {"settled": false}}, "failure": "not_settled"},
+    {"id": "drop_before_transport", "samples": {"400": {"held": false, "transported": false}}, "failure": "not_transported"},
+    {"id": "moving_carton_returns_to_origin", "samples": {"400": {"carton_displaced": true}}, "failure": "carton_displaced"},
+    {"id": "hand_not_withdrawn_at_endpoint", "samples": {"1800": {"hand_withdrawn": false}}, "failure": "hand_not_withdrawn"},
+    {"id": "forbidden_contact_even_if_final_pose_is_good", "samples": {"200": {"forbidden_contact": true}}, "failure": "forbidden_contact"},
+    {"id": "never_lifted", "samples": {"200": {"lifted": false}, "400": {"lifted": false}}, "failure": "not_lifted"},
+    {"id": "never_grasped", "samples": {"200": {"held": false}, "400": {"held": false}}, "failure": "not_lifted"},
+    {"id": "regrasp_resets_dwell", "samples": {"1200": {"held": true}}, "failure": "not_settled"},
+    {"id": "teleported", "trial": {"nonphysical_intervention": true}, "failure": "nonphysical_intervention"},
+    {"id": "assisted_first_attempt", "trial": {"assisted": true}, "failure": "not_unassisted_first_attempt"},
+    {"id": "unassisted_retry", "trial": {"attempt_index": 1}, "failure": "not_unassisted_first_attempt"},
+    {"id": "sampling_gap", "drop_samples": [1000], "failure": "invalid_trace"},
+    {"id": "missing_endpoint", "drop_samples": [1800], "failure": "invalid_trace"}
+  ]
+}
