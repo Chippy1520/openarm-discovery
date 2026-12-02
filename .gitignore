@@ -12,3 +12,5 @@ runs/
 *.pt
 *.mp4
 .private/
+graphify-out/
+.graphify-cache/
