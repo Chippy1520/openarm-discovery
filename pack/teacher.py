@@ -59,34 +59,50 @@ def plan(model, ik, task, target_id):
     offset = _finger_offset(model, scratch, ik, "right")
     item = scratch.body("geo_cube" if target_id == "cube" else "geo_cylinder").xpos.copy()
     carton = scratch.body("carton").xpos.copy()
-    brace_q, brace_err = _best_brace(model, scratch, ik, carton)
-    grasp_palm = item + np.array([0, 0, 0.02]) - offset
-    above = grasp_palm + np.array([0, 0, 0.08])
-    carry = np.array([carton[0], carton[1], carton[2] + 0.22]) - offset
-    place = np.array([carton[0], carton[1], carton[2] + 0.07]) - offset
-    retreat = above + np.array([-0.05, -0.04, 0.04])
+    grasp_palm = item + np.array([0, 0, 0.01]) - 0.5 * offset
+    side_palm = item + np.array([0, -0.10, 0.16]) - 0.5 * offset
+    up_palm = item + np.array([0, -0.02, 0.16]) - 0.5 * offset
+    # The old cube sat 2 cm outside the carton wall. The hand hit that wall
+    # before the fingers could close. The carry also cannot jump to a new IK
+    # branch: that twist drops the cube. Continue from the grasp solution.
+    clear_r = np.array([-0.22, item[1], 1.30])
+    clear_l = np.array([-0.22, 0.22, 1.30])
+    over = np.array([carton[0], carton[1], 1.32])
 
-    right_above, above_err = _solve(model, scratch, ik, "right", above)
+    right_clear, clear_err = _solve(model, scratch, ik, "right", clear_r)
+    left_clear, left_clear_err = _solve(model, scratch, ik, "left", clear_l)
+    brace_q, brace_err = _solve(model, scratch, ik, "left", carton + np.array([0.0, 0.13, 0.06]))
+    right_side, side_err = _solve(model, scratch, ik, "right", side_palm)
     right_grasp, grasp_err = _solve(model, scratch, ik, "right", grasp_palm)
-    right_carry, carry_err = _solve(model, scratch, ik, "right", carry)
-    right_place, place_err = _solve(model, scratch, ik, "right", place)
-    right_retreat, _ = _solve(model, scratch, ik, "right", retreat)
-    lift_l, _ = _solve(model, scratch, ik, "left", carton + np.array([-0.08, 0.02, 0.18]))
+    right_up, up_err = _solve(model, scratch, ik, "right", up_palm)
+    hops = []
+    q = right_up
+    start = item + np.array([0, -0.02, 0.20])
+    hop_err = 0.0
+    for frac in (0.2, 0.4, 0.6, 0.8, 1.0):
+        q, err = _continue(model, scratch, "right", (1 - frac) * start + frac * over, q)
+        hops.append(q)
+        hop_err = max(hop_err, err)
     task["ik_error_m"] = {
-        "brace": brace_err, "above": above_err, "grasp": grasp_err,
-        "carry": carry_err, "place": place_err,
+        "clear": clear_err, "left_clear": left_clear_err, "brace": brace_err,
+        "side": side_err, "grasp": grasp_err, "up": up_err, "hop": hop_err,
     }
-    return [
-        _seg(lift_l, right_above, OPEN, OPEN, "lift", 1.2),
-        _seg(brace_q, right_above, BRACE, OPEN, "brace", 1.2),
-        _seg(brace_q, right_grasp, BRACE, OPEN, "descend", 1.0),
-        _seg(brace_q, right_grasp, BRACE, CLOSE, "close", 0.7),
-        _seg(brace_q, right_carry, BRACE, CLOSE, "carry", 1.4),
-        _seg(brace_q, right_place, BRACE, CLOSE, "lower", 1.0),
-        _seg(brace_q, right_place, BRACE, OPEN, "release", 0.6),
-        _seg(lift_l, right_retreat, OPEN, OPEN, "retreat", 1.2),
-        _seg(lift_l, right_retreat, OPEN, OPEN, "settle", 1.2),
+    segments = [
+        _seg(left_clear, right_clear, OPEN, OPEN, "clear", 1.4),
+        _seg(left_clear, right_side, OPEN, OPEN, "approach", 1.4),
+        _seg(left_clear, right_grasp, OPEN, OPEN, "descend", 1.2),
+        _seg(left_clear, right_grasp, OPEN, CLOSE, "close", 1.0),
+        _seg(left_clear, right_up, OPEN, CLOSE, "lift", 1.4),
     ]
+    for hop in hops:
+        segments.append(_seg(left_clear, hop, OPEN, CLOSE, "carry", 0.9))
+    segments.extend([
+        _seg(left_clear, hops[-1], OPEN, OPEN, "release", 0.8),
+        _seg(left_clear, hops[-1], OPEN, OPEN, "settle", 1.0),
+        _seg(brace_q, hops[-1], BRACE, OPEN, "brace", 1.2),
+        _seg(brace_q, right_clear, OPEN, OPEN, "retreat", 1.6),
+    ])
+    return segments
 
 
 def home_arms(model, data):
@@ -107,6 +123,31 @@ def _seg(left, right, left_grasp, right_grasp, phase, seconds, rate=25):
         "phase": phase,
         "ticks": max(1, int(seconds * rate)),
     }
+
+
+def _continue(model, scratch, side, target, q0, iters=50):
+    """Move the palm toward target without jumping to a new arm configuration."""
+    joints = [model.joint(f"openarm_{side}_joint{k}").id for k in range(1, 8)]
+    qadr = [model.jnt_qposadr[j] for j in joints]
+    dadr = [model.jnt_dofadr[j] for j in joints]
+    lo, hi = model.jnt_range[joints, 0], model.jnt_range[joints, 1]
+    sid = model.site(f"{side}_palm").id
+    q = np.clip(np.asarray(q0, dtype=float), lo, hi)
+    jp = np.zeros((3, model.nv))
+    jr = np.zeros((3, model.nv))
+    for _ in range(iters):
+        scratch.qpos[qadr] = q
+        mujoco.mj_kinematics(model, scratch)
+        err = np.asarray(target, dtype=float) - scratch.site_xpos[sid]
+        if np.linalg.norm(err) < 0.006:
+            break
+        mujoco.mj_jacSite(model, scratch, jp, jr, sid)
+        jac = jp[:, dadr]
+        step = jac.T @ np.linalg.solve(jac @ jac.T + 2e-2 * np.eye(3), err)
+        q = np.clip(q + np.clip(step, -0.06, 0.06), lo, hi)
+    scratch.qpos[qadr] = q
+    mujoco.mj_kinematics(model, scratch)
+    return q, float(np.linalg.norm(np.asarray(target, dtype=float) - scratch.site_xpos[sid]))
 
 
 def _solve(model, scratch, ik, side, target):

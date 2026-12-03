@@ -13,7 +13,7 @@ PRIVATE_SIM = DEFAULT_SCENE.parents[1]
 
 GEOMETRY = {
     "carton": (0.05, -0.02, 1.0521),
-    "cube": (0.00, -0.18, 1.081),
+    "cube": (0.00, -0.34, 1.081),
     "cylinder": (0.10, -0.24, 1.101),
 }
 BODY = {"cube": "geo_cube", "cylinder": "geo_cylinder", "carton": "carton"}
