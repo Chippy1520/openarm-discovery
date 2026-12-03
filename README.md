@@ -1,6 +1,6 @@
 # OpenArm packing discovery — setup workspace
 
-The first experiment is one rigid object into an open carton, one active arm, fixed head and desk; physically settle the object and withdraw the hand. This repository contains **setup and test fixtures**, not policy or grasp results.
+The overall task is two-arm packing. This repository contains the swap framework and test fixtures, not a verified grasp or placement. The first implemented scenario is a cube and a cylinder into an open carton, with one hand bracing and the other packing. Single-arm S1 is a control, not the path.
 
 ## Start here
 

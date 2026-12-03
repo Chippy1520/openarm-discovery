@@ -1,6 +1,6 @@
 # OpenArm carton packing | scenario starters
 
-**Status: proposed only.** These are design specs, not scene configurations, replays, measured results or authorization to operate hardware. No private imagery or assets were used. Public source IDs refer to the [source audit](source-audit.md); no source in that audit demonstrates these exact tasks.
+**Status: proposed only.** These starters are not the execution path. The owner selects further scenarios. The implemented path is the bimanual geometry stage in `pack/`: cube, cylinder, open carton, brace plus pack. S1 below is a one-arm control, not the overall task.
 
 ## Shared workflow and view
 
