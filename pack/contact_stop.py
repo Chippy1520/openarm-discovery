@@ -143,9 +143,24 @@ def trial(seed):
                     break
         if touching(model, data, "right_"):
             q = measured_arm(model, data, "right")
-            for _ in range(40):
-                pid.track(model, data, _targets(q, np.zeros(6), left))
-                mujoco.mj_step(model, data)
+            scratch = mujoco.MjData(model)
+            scratch.qpos[:] = data.qpos
+            mujoco.mj_forward(model, scratch)
+            for height in (0.18, 0.12, 0.08):
+                nxt, err = _continue(model, scratch, "right", carton0 + np.array([0.0, 0.0, height]), q)
+                if err > 0.04:
+                    break
+                for _ in range(80):
+                    pid.track(model, data, _targets(nxt, pose, left))
+                    mujoco.mj_step(model, data)
+                q = nxt
+                if not touching(model, data, "right_"):
+                    break
+            if touching(model, data, "right_"):
+                before = float(data.body("geo_cube").xpos[2])
+                for _ in range(40):
+                    pid.track(model, data, _targets(q, np.zeros(6), left))
+                    mujoco.mj_step(model, data)
     for _ in range(30):
         mujoco.mj_step(model, data)
     rel = data.body("geo_cube").xpos - data.body("carton").xpos
