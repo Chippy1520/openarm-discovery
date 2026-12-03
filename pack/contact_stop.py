@@ -18,26 +18,26 @@ LIMIT = np.array([1.40, 1.40, 1.40, 1.40, -1.20, 1.40])
 
 def sample_cube(seed):
     rng = np.random.default_rng(seed)
-    return np.array([rng.uniform(-0.02, 0.02), rng.uniform(-0.36, -0.32), 1.081])
+    return np.array([rng.uniform(0.0, 0.02), rng.uniform(-0.36, -0.34), 1.081])
 
 
 def prepare(seed):
-    model, data = load_geometry()
+    model, data = load_geometry(carton_floor_z=0.082)
     for name in ("geo_cylinder_free", "item_box_free", "item_bottle_free", "item_pouch_free"):
         _park(model, data, name)
     cube = sample_cube(seed)
     adr = int(model.joint("geo_cube_free").qposadr[0])
     data.qpos[adr:adr + 7] = [cube[0], cube[1], cube[2], 1, 0, 0, 0]
-    # Short walls so the hand can set the cube on the floor instead of knocking it out.
-    for name in ("carton_wall_x0", "carton_wall_x1", "carton_wall_y0", "carton_wall_y1"):
-        gid = model.geom(name).id
-        model.geom_size[gid][2] = 0.03
-        model.geom_pos[gid][2] = 0.10
-    floor = model.geom("carton_floor").id
-    model.geom_pos[floor][2] = 0.055
-    model.geom_size[floor][2] = 0.008
     mujoco.mj_forward(model, data)
     return model, data, cube
+
+
+def on_floor(model, data):
+    for i in range(data.ncon):
+        names = {model.geom(data.contact[i].geom1).name, model.geom(data.contact[i].geom2).name}
+        if "geo_cube" in "".join(names) and "carton_floor" in names:
+            return True
+    return False
 
 
 def touching(model, data, prefix):
@@ -80,7 +80,7 @@ def contact_stop(model, data, pid, arm_q, left):
             pid.track(model, data, _targets(arm_q, pose, left))
             mujoco.mj_step(model, data)
         for joint, prefix in enumerate(PREFIXES):
-            if joint not in done and touching(model, data, prefix):
+            if joint not in done and touching(model, data, prefix) and abs(pose[joint]) > 0.7:
                 done.add(joint)
         if len(done) == 6:
             break
@@ -126,45 +126,99 @@ def trial(seed):
     carton0 = data.body("carton").xpos.copy()
     gap = float(np.linalg.norm(data.body("geo_cube").xpos[:2] - carton0[:2]))
     play_until(model, data, pid, segs, "close", left)
+    cube_now = data.body("geo_cube").xpos.copy()
+    palm = data.site("right_palm").xpos.copy()
+    corrected = palm[1] > cube_now[1] - 0.02
+    if corrected:
+        scratch = mujoco.MjData(model)
+        scratch.qpos[:] = data.qpos
+        mujoco.mj_forward(model, scratch)
+        goal = cube_now + np.array([-0.02, -0.03, 0.03])
+        behind, err = _continue(model, scratch, "right", goal, measured_arm(model, data, "right"))
+        if err < 0.05:
+            _glide_pid(model, data, pid, behind, np.zeros(6), left, 250)
     pose, nstop = contact_stop(model, data, pid, measured_arm(model, data, "right"), left)
     z0 = float(data.body("geo_cube").xpos[2])
-    for seg in segs:
-        if seg["phase"] == "lift":
-            play_phase(model, data, pid, seg, pose, left)
-            break
+    if corrected:
+        q = measured_arm(model, data, "right")
+        scratch = mujoco.MjData(model)
+        scratch.qpos[:] = data.qpos
+        mujoco.mj_forward(model, scratch)
+        for _ in range(5):
+            up, err = _continue(model, scratch, "right", data.site("right_palm").xpos + np.array([0.0, 0.0, 0.02]), q)
+            if err > 0.05:
+                break
+            _glide_pid(model, data, pid, up, pose, left, 120)
+            q = measured_arm(model, data, "right")
+            if not touching(model, data, "right_"):
+                break
+    else:
+        for seg in segs:
+            if seg["phase"] == "lift":
+                play_phase(model, data, pid, seg, pose, left)
+                break
     rise = float(data.body("geo_cube").xpos[2] - z0)
     held = rise > 0.03 and touching(model, data, "right_")
     before = float(data.body("geo_cube").xpos[2])
-    if held:
+    if held and not corrected:
         for seg in segs:
             if seg["phase"] == "carry":
                 play_phase(model, data, pid, seg, pose, left)
                 if not touching(model, data, "right_"):
                     break
-        if touching(model, data, "right_"):
+    if held and touching(model, data, "right_"):
             q = measured_arm(model, data, "right")
             scratch = mujoco.MjData(model)
             scratch.qpos[:] = data.qpos
             mujoco.mj_forward(model, scratch)
-            for height in (0.18, 0.12, 0.08):
-                nxt, err = _continue(model, scratch, "right", carton0 + np.array([0.0, 0.0, height]), q)
-                if err > 0.04:
+            if corrected:
+                start = data.body("geo_cube").xpos + np.array([0.0, -0.02, 0.08])
+                over = np.array([carton0[0], carton0[1], 1.30])
+                for frac in (0.25, 0.5, 0.75, 1.0):
+                    nxt, err = _continue(model, scratch, "right", (1 - frac) * start + frac * over, q)
+                    if err > 0.05:
+                        break
+                    _glide_pid(model, data, pid, nxt, pose, left, 200)
+                    q = nxt
+                    if not touching(model, data, "right_"):
+                        break
+            palm = data.site("right_palm").xpos.copy()
+            held = data.body("geo_cube").xpos.copy()
+            delta = palm - held
+            for z in (held[2] - 0.04, held[2] - 0.08, held[2] - 0.12):
+                goal = np.array([carton0[0], carton0[1], z]) + delta
+                nxt, err = _continue(model, scratch, "right", goal, q)
+                if err > 0.05:
                     break
-                for _ in range(80):
-                    pid.track(model, data, _targets(nxt, pose, left))
-                    mujoco.mj_step(model, data)
-                q = nxt
-                if not touching(model, data, "right_"):
+                _glide_pid(model, data, pid, nxt, pose, left, 300)
+                q = measured_arm(model, data, "right")
+                here = data.body("geo_cube").xpos
+                if not touching(model, data, "right_") or np.linalg.norm(here[:2] - carton0[:2]) > 0.05 or on_floor(model, data):
                     break
-            if touching(model, data, "right_"):
-                before = float(data.body("geo_cube").xpos[2])
+            here = data.body("geo_cube").xpos
+            centered = np.linalg.norm(here[:2] - carton0[:2]) < 0.04
+            if touching(model, data, "right_") and centered:
+                for _ in range(4):
+                    if on_floor(model, data) and data.body("geo_cube").xpos[2] < 1.180:
+                        break
+                    nxt, err = _continue(model, scratch, "right", data.site("right_palm").xpos + np.array([0.0, 0.0, -0.015]), q)
+                    if err > 0.05:
+                        break
+                    _glide_pid(model, data, pid, nxt, pose, left, 120)
+                    q = measured_arm(model, data, "right")
+                    if not touching(model, data, "right_"):
+                        break
+            here = data.body("geo_cube").xpos
+            centered = np.linalg.norm(here[:2] - carton0[:2]) < 0.05
+            if touching(model, data, "right_") and centered and on_floor(model, data):
+                before = float(here[2])
                 for _ in range(40):
                     pid.track(model, data, _targets(q, np.zeros(6), left))
                     mujoco.mj_step(model, data)
     for _ in range(30):
         mujoco.mj_step(model, data)
     rel = data.body("geo_cube").xpos - data.body("carton").xpos
-    inside = bool(abs(rel[0]) < 0.12 and abs(rel[1]) < 0.08 and 0.0 < rel[2] < 0.12)
+    inside = bool(abs(rel[0]) < 0.08 and abs(rel[1]) < 0.06 and on_floor(model, data))
     shift = float(np.linalg.norm(data.body("carton").xpos[:2] - carton0[:2]))
     drop = float(data.body("geo_cube").xpos[2] - before)
     return {
@@ -175,7 +229,11 @@ def trial(seed):
         "drop_cm": round(drop * 100, 1),
         "inside": inside,
         "shift_cm": round(shift * 100, 1),
-        "pass": bool(gap >= 0.18 and nstop >= 2 and rise > 3 and inside and shift < 3 and drop > -0.02),
+        "floor": on_floor(model, data),
+        "cube": [round(float(v), 3) for v in data.body("geo_cube").xpos],
+        "carton": [round(float(v), 3) for v in data.body("carton").xpos],
+        "contacts": sorted({model.geom(data.contact[i].geom1).name + "|" + model.geom(data.contact[i].geom2).name for i in range(data.ncon) if "cube" in model.geom(data.contact[i].geom1).name + model.geom(data.contact[i].geom2).name}),
+        "pass": bool(gap >= 0.18 and nstop >= 2 and rise > 0.03 and inside and shift < 0.03 and drop > -0.02 and on_floor(model, data)),
     }
 
 

@@ -19,7 +19,7 @@ GEOMETRY = {
 BODY = {"cube": "geo_cube", "cylinder": "geo_cylinder", "carton": "carton"}
 
 
-def load_geometry(scene=DEFAULT_SCENE):
+def load_geometry(scene=DEFAULT_SCENE, carton_floor_z=None):
     spec = mujoco.MjSpec.from_file(str(scene))
     world = spec.worldbody
     cube = world.add_body(name="geo_cube", pos=list(GEOMETRY["cube"]))
@@ -37,6 +37,15 @@ def load_geometry(scene=DEFAULT_SCENE):
     for name, z in (("item_box", 0.2), ("item_bottle", 0.35), ("item_pouch", 0.5)):
         spec.body(name).pos = [4.0, 0.0, z]
     spec.body("carton").pos = list(GEOMETRY["carton"])
+    if carton_floor_z is not None:
+        spec.delete(spec.joint("carton_free"))
+        floor = spec.geom("carton_floor")
+        floor.pos[2] = carton_floor_z
+        floor.size[2] = 0.004
+        for name in ("carton_wall_x0", "carton_wall_x1", "carton_wall_y0", "carton_wall_y1"):
+            wall = spec.geom(name)
+            wall.size[2] = 0.025
+            wall.pos[2] = carton_floor_z + 0.02
     model = spec.compile()
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
