@@ -23,7 +23,7 @@ A direct IK jump stalls on a colliding arm branch. The motion that tracks is a m
 ## Commands
 
 ```sh
-cd /home/chip/Desktop/Robotics/openarm-discovery
+# From the repository root:
 MUJOCO_GL=egl PYTHONPATH=. .venv/bin/python -m gt_pickplace.calibrate_hand --out hand_calibration.json
 MUJOCO_GL=egl PYTHONPATH=. .venv/bin/python -m unittest gt_pickplace.tests.test_teacher -v
 MUJOCO_GL=egl PYTHONPATH=. .venv/bin/python -m gt_pickplace.run --object cuboid --seed 7 --carton fixed --max-resets 1 --out runs/

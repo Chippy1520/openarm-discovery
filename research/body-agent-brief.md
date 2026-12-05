@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-04
 **For:** a fresh agent with no chat history
-**Repo:** `/home/chip/Desktop/Robotics/openarm-discovery`
+**Repo:** this checkout
 
 ## The job
 

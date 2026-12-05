@@ -3,7 +3,7 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .env*
-data/
+/data/
 outputs/
 runs/
 .checkpoints/
@@ -12,5 +12,7 @@ runs/
 *.pt
 *.mp4
 .private/
+.fabric/
+*.png
 graphify-out/
 .graphify-cache/

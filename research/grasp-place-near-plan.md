@@ -1,7 +1,7 @@
 # Place-near grasp plan
 
 **Date:** 2026-12-04
-**File:** `/home/chip/Desktop/Robotics/openarm-discovery/research/grasp-place-near-plan.md`
+**File:** `research/grasp-place-near-plan.md`
 **Status:** plan only. Not a grasp result and not a packed order.
 
 Work the first scene only: `place_near`. The carton stays on the desk. Do not raise it, lock it in the air, or shorten its walls. The cube starts outside the box.
