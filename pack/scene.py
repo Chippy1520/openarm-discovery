@@ -53,10 +53,55 @@ def load_geometry(scene=DEFAULT_SCENE, carton_floor_z=None):
     return model, data
 
 
+# Ready pose from ready_overview.png, raised so the hands clear the carton walls (top 1.202 m).
+HOME = {
+    "openarm_left_joint1": 0.081752,
+    "openarm_left_joint2": -0.041928,
+    "openarm_left_joint3": 0.197118,
+    "openarm_left_joint4": 1.895102,
+    "openarm_left_joint5": -0.013478,
+    "openarm_left_joint6": 0.113181,
+    "openarm_left_joint7": 0.876178,
+    "left_index_q1": 0.900000,
+    "left_middle_q1": 0.900000,
+    "left_ring_q1": 0.900000,
+    "left_pinky_q1": 0.900000,
+    "left_thumb_q1": -0.800000,
+    "left_thumb_q2": 0.600000,
+    "openarm_right_joint1": -0.081752,
+    "openarm_right_joint2": 0.041929,
+    "openarm_right_joint3": -0.197119,
+    "openarm_right_joint4": 1.895102,
+    "openarm_right_joint5": 0.013472,
+    "openarm_right_joint6": -0.113177,
+    "openarm_right_joint7": -0.876178,
+    "right_index_q1": 0.900000,
+    "right_middle_q1": 0.900000,
+    "right_ring_q1": 0.900000,
+    "right_pinky_q1": 0.900000,
+    "right_thumb_q1": -0.800000,
+    "right_thumb_q2": 0.600000,
+    "head_pan": 0.174533,
+    "head_tilt": -0.785398,
+}
+
+
+def apply_home(model, data):
+    """Put the arms, hands, and head in the named home pose."""
+    for name, value in HOME.items():
+        joint = model.joint(name).id
+        data.qpos[model.jnt_qposadr[joint]] = value
+        if name in [model.actuator(i).name for i in range(model.nu)]:
+            data.ctrl[model.actuator(name).id] = value
+    mujoco.mj_forward(model, data)
+
+
 def hold_home(model, data):
+    apply_home(model, data)
     for i in range(model.nu):
         joint = model.actuator_trnid[i, 0]
-        data.ctrl[i] = data.qpos[model.jnt_qposadr[joint]]
+        if model.joint(joint).name not in HOME:
+            data.ctrl[i] = data.qpos[model.jnt_qposadr[joint]]
 
 
 def load_ik():

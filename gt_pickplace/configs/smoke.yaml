@@ -1,0 +1,6 @@
+# Smoke config. Numbers here are a plumbing budget, not the 50-seed gate.
+carton: fixed
+max_resets: 1
+render: false
+layout:
+  desk_height: 1.05

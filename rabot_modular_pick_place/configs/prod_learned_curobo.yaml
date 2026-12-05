@@ -1,0 +1,5 @@
+perception: sam2_adapointr
+grasp: graspgraphnet
+planner: curobo_bimanual
+control_hz: 20
+note: Colab / production. Unload SAM and AdaPoinTr before loading the grasp net if the T4 OOMs.

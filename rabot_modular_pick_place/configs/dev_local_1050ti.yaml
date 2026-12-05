@@ -1,0 +1,5 @@
+perception: open3d_cluster
+grasp: obb_multi_grasp
+planner: mink_bimanual
+control_hz: 20
+note: local GTX 1050 Ti smoke test. CPU plugins only.

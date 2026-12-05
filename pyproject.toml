@@ -2,7 +2,14 @@
 name = "openarm-discovery"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
-dependencies = ["mujoco==3.3.7", "numpy==2.2.6", "pillow==11.3.0"]
+dependencies = [
+    "mujoco==3.3.7",
+    "numpy==2.2.6",
+    "pillow==11.3.0",
+    "pyarrow>=26.0.1",
+    "pytest>=9.2.0",
+    "pyyaml>=6.0.4",
+]
 
 [tool.uv]
 package = false

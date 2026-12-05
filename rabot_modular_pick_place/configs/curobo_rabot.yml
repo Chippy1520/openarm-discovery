@@ -1,0 +1,28 @@
+# Collision spheres for cuRobo. Radii are bounding-sphere approximations of the
+# MuJoCo collision geoms, not a calibrated hardware model. Desk box center Z
+# must be rewritten to desk_z - 0.0125 whenever desk_height changes.
+robot: rabot_openarm_rig
+spheres:
+  rig_base: {center: [-0.245, 0.0, 0.95], radius: 0.12}
+  openarm_left_link0: {center: [-0.245, 0.103, 1.554], radius: 0.06}
+  openarm_left_link1: {center: [0.0, 0.0, 0.04], radius: 0.05}
+  openarm_left_link2: {center: [0.0, 0.0, 0.04], radius: 0.05}
+  openarm_left_link3: {center: [0.0, 0.0, 0.05], radius: 0.045}
+  openarm_left_link4: {center: [0.0, 0.0, 0.04], radius: 0.04}
+  openarm_left_link5: {center: [0.0, 0.0, 0.04], radius: 0.04}
+  openarm_left_link6: {center: [0.0, 0.0, 0.03], radius: 0.035}
+  openarm_left_link7: {center: [0.0, 0.0, 0.03], radius: 0.035}
+  openarm_right_link0: {center: [-0.245, -0.103, 1.554], radius: 0.06}
+  openarm_right_link1: {center: [0.0, 0.0, 0.04], radius: 0.05}
+  openarm_right_link2: {center: [0.0, 0.0, 0.04], radius: 0.05}
+  openarm_right_link3: {center: [0.0, 0.0, 0.05], radius: 0.045}
+  openarm_right_link4: {center: [0.0, 0.0, 0.04], radius: 0.04}
+  openarm_right_link5: {center: [0.0, 0.0, 0.04], radius: 0.04}
+  openarm_right_link6: {center: [0.0, 0.0, 0.03], radius: 0.035}
+  openarm_right_link7: {center: [0.0, 0.0, 0.03], radius: 0.035}
+  left_base: {center: [0.0, 0.0, 0.05], radius: 0.05}
+  right_base: {center: [0.0, 0.0, 0.05], radius: 0.05}
+desk:
+  name: desk_top
+  half_extents: [0.40, 0.70, 0.0125]
+  center_z_offset: -0.0125

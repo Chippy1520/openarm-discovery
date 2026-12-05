@@ -1,0 +1,5 @@
+perception: sam2_adapointr_poisson
+grasp: graspqp
+planner: curobo_bimanual
+control_hz: 20
+note: Point cloud to Poisson mesh to GraspQP. Flat objects under 2.5 cm should fall back to Variant A.

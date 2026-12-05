@@ -1,0 +1,8 @@
+perception: sam2_adapointr
+grasp: graspgraphnet
+planner: curobo_bimanual
+policy: act
+decoder: bid
+dagger: true
+control_hz: 20
+note: Diffusion or ACT with BiD. Weak checkpoint is the 25 percent save. Strong checkpoint is the final save.
