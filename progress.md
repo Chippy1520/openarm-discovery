@@ -4,7 +4,7 @@
 
 ## Scope and decisions
 - Compare packing methods on two OpenArms with Ability Hands in MuJoCo. No real hardware, teleoperation, or paid compute. Private rig data stays local or in approved private workflows; no publication or sending without approval.
-- **Public repo (2026-12-04):** [Chippy1520/openarm-discovery](https://github.com/Chippy1520/openarm-discovery). Notebooks and sim scripts are there. Drive rig parts, demo videos, datasets, renders, and private receipts are not.
+- **Public repo (2026-12-04):** [Chippy1520/openarm-discovery](https://github.com/Chippy1520/openarm-discovery) at `6bc1fc5`. Notebooks and sim scripts are there. Drive rig parts, demo videos, datasets, renders, and private receipts are not.
 - **Primary benchmark:** bimanual brace-and-pack. S1 is a control only and does not gate the task. Further scenarios are owner-selected. Geometry stage is in `pack/`. A first realistic overlay, Kenney CC0 carton/bottle/bag, is in `pack/real_scene.py`. It is a visual scene, not a grasp result.
 - Selector and action policy are separate swap points. A VLA replaces both through `JointController`. The scripted IK teacher may use simulator poses; a learned policy may not.
 - Hand interface is **not frozen**. Start with role-specific presets; test a separate pose-conditioned controller on matched scripted starts if hand failures justify it. Full digit outputs are conditional. See [hand controller survey](../openarm-discovery-planning/hand-controller-survey.md).
