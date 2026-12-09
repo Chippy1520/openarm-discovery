@@ -1,5 +1,7 @@
 # Channa — PG1 parallel gripper, sensor-only bring-up
 
+**Current paired handoff:** [100 new simulated placements: results and per-trial data](paired/results/README.md) · [verify and run the repaired modular and live Qwen + ACT paths](paired/README.md). Both placed 50/50 on the same 25 new layouts, testing each color separately. The 19/20 result below is the earlier geometric baseline. Nothing here authorizes powered motion.
+
 **The geometric controller picked and placed the requested cube in 19/20 autonomous simulation trials.** [See the results, the failed blue lift, and how to run the stationary observation check.](SIM-RESULTS.md) Use the branch for simulation and unpowered sensor inspection. **Do not connect either controller to motors.** ACT is a separate research path; its results are not the geometric controller's results. This task uses the right arm, a fixed RGB-D camera, red/blue cubes and a plain carton, not arbitrary objects.
 
 ## What runs
