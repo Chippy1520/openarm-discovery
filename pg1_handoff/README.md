@@ -1,8 +1,10 @@
 # Channa — PG1 parallel gripper, sensor-only bring-up
 
-**Use this branch to fit the gripper and record what the robot can see. Do not connect these predictions to motors.** The CPU pilot did not lift or place a cube in ten autonomous simulated trials. No checkpoint here is qualified for physical motion. This is a right-arm, fixed-camera experiment for red/blue cubes and a plain carton, not arbitrary objects.
+**The geometric controller picked and placed the requested cube in 19/20 autonomous simulation trials.** [See the results, the failed blue lift, and how to run the stationary observation check.](SIM-RESULTS.md) Use the branch for simulation and unpowered sensor inspection. **Do not connect either controller to motors.** ACT is a separate research path; its results are not the geometric controller's results. This task uses the right arm, a fixed RGB-D camera, red/blue cubes and a plain carton, not arbitrary objects.
 
 ## What runs
+
+The simulation-qualified controller is [`sim_a/`](sim_a/), not the earlier waypoint planner below. The private simulation kit is for reproducing results; the two shadow paths below are for inspecting measurements and proposals without moving the arm.
 
 | Path | What it observes | What it returns |
 |---|---|---|
@@ -56,4 +58,4 @@ The JSONL contains sensor-derived state, proposed waypoints and (when valid) pre
 - On five held-out recorded trajectories (1,450 exposures), the world model returned a fresh target on **965** and a fresh carton estimate on **1,450**. At reset it found 4/5 targets; their visible-surface XY errors against simulation truth were **4.96–7.02 mm**. No physical error bound is established.
 - A separate 24-update CPU wiring checkpoint had **0.263 rad** mean arm error and **17.1 mm** jaw error over valid held-out action chunks. On ten unseen-by-training starts, queried at each tick with no expert, it achieved **0/10 lifts and 0/10 placements**. The shadow guard was not bypassed on hardware: these raw outputs were tried only in simulation. The ROS recorder was exercised with synthetic synchronized ROS messages, not a physical D455.
 - The requested A100/G4 training has **not** run. The notebook rejects other hardware; supply the sanitized private `data/`, use private Drive output, and review the compute budget before allocating. For longer training establish a cue-complete internal validation split from training layouts (or obtain genuine calls on the original validation surveys). Do not select on the final test set.
-- Next gates: calibrate sensors and jaw → verify metric estimates and target identity on real stationary captures → compare both paths on frozen, closed-loop simulation starts (success, collisions, drops, wrong-target motion, stale-camera holds and latency) → supervised low-speed empty-tool trials **only after** a separate interlocked controller, watchdog, e-stop, collision/limit checks and operator sign-off. Require a validated physical support/release witness and footprint/clearance uncertainty before any loaded release. A single RGB-D frame or jaw width is not that witness.
+- Before hardware motion: independently verify metric estimates, target identity, encoder direction and full jaw gap on stationary physical captures. A physical controller also needs enforced stale-input stops, collision/limit checks, e-stop and operator sign-off. Require a validated support/release witness and footprint/clearance uncertainty before any loaded release. A single RGB-D frame or jaw width is not that witness. See [current path-by-path results](SIM-RESULTS.md).
