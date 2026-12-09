@@ -1,0 +1,6 @@
+# On Colab use the preinstalled CUDA torch. CPU tests also work.
+numpy>=1.26,<3
+opencv-python-headless>=4.9,<5
+pillow>=10,<13
+torch>=2.5,<3
+pytest>=8,<10
